@@ -1,0 +1,25 @@
+const API_VERIFY = "https://okeai-auth.<subdomain-kamu>.workers.dev/verify";
+
+async function activateCode() {
+  const raw = $("kodeInput").value.trim();
+  const [orderId, code] = raw.split(":").map((s) => (s || "").trim());
+  if (!orderId || !code) {
+    $("payMsg").textContent = "Format: OKE-123456:KODE";
+    return;
+  }
+
+  $("payMsg").textContent = "Memeriksa aktivasi...";
+  const res = await fetch(API_VERIFY, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ orderId, code }),
+  });
+  const data = await res.json();
+
+  if (data.ok) {
+    localStorage.setItem("okeai_pro", JSON.stringify(data));
+    syncAccess();
+  } else {
+    $("payMsg").textContent = data.error || "Kode belum valid.";
+  }
+}
